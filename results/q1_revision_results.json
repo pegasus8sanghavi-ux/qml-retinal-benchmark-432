@@ -1,0 +1,430 @@
+{
+  "provenance": {
+    "train_class_x_source": {
+      "APTOS_GF_Hex": {
+        "0": 12,
+        "1": 158,
+        "2": 85,
+        "3": 281,
+        "4": 200
+      },
+      "DDR_ID_007": {
+        "0": 45,
+        "1": 27,
+        "2": 108,
+        "3": 20,
+        "4": 77
+      },
+      "EyePACS_LR": {
+        "0": 588,
+        "1": 707,
+        "2": 607,
+        "3": 589,
+        "4": 625
+      },
+      "Other_Compiled": {
+        "0": 293,
+        "1": 46,
+        "2": 138,
+        "3": 48,
+        "4": 36
+      }
+    },
+    "test_class_x_source": {
+      "APTOS_GF_Hex": {
+        "0": 2,
+        "1": 14,
+        "2": 9,
+        "3": 31,
+        "4": 21
+      },
+      "DDR_ID_007": {
+        "0": 4,
+        "1": 5,
+        "2": 12,
+        "3": 1,
+        "4": 11
+      },
+      "EyePACS_LR": {
+        "0": 62,
+        "1": 76,
+        "2": 69,
+        "3": 65,
+        "4": 69
+      },
+      "Other_Compiled": {
+        "0": 36,
+        "1": 9,
+        "2": 14,
+        "3": 7,
+        "4": 3
+      }
+    },
+    "pid_overlap_count": 106,
+    "exact_patch_duplicates": 2,
+    "near_patch_duplicates_l2_lt_0_02": 4,
+    "source_prediction_acc_pct": 73.46,
+    "source_prediction_f1_pct": 38.27
+  },
+  "eyepacs_single_source_gkf5": {
+    "n_images": 3457,
+    "n_unique_patients": 2829,
+    "proxy_binary": {
+      "raw64": "99.51 \u00b1 0.34%",
+      "pooled8": "99.56 \u00b1 0.24%",
+      "pca4": "99.45 \u00b1 0.35%",
+      "qfe4": "95.01 \u00b1 1.19%"
+    },
+    "icdr_5class": {
+      "raw64": "25.61 \u00b1 0.75%",
+      "pooled8": "20.68 \u00b1 1.13%",
+      "pca4": "19.92 \u00b1 1.74%",
+      "qfe4": "17.22 \u00b1 1.27%"
+    }
+  },
+  "classical_twins": [
+    {
+      "name": "Classical Twin: Pooled-8d + SVC-RBF",
+      "dim": 8,
+      "comp": 8.0,
+      "acc": 100.0,
+      "f1": 100.0,
+      "auc": 1.0,
+      "sil": 0.463,
+      "fr": 1.2826
+    },
+    {
+      "name": "Classical Twin: PCA-4 + SVC-RBF",
+      "dim": 4,
+      "comp": 16.0,
+      "acc": 99.81,
+      "f1": 99.81,
+      "auc": 1.0,
+      "sil": 0.4661,
+      "fr": 1.2944
+    },
+    {
+      "name": "Classical Twin: LDA-1 + SVC-RBF",
+      "dim": 1,
+      "comp": 64.0,
+      "acc": 99.62,
+      "f1": 99.61,
+      "auc": 0.9999,
+      "sil": 0.549,
+      "fr": 1.617
+    },
+    {
+      "name": "Classical Twin: RFF-4 (cos/sin) + SVC-RBF",
+      "dim": 4,
+      "comp": 16.0,
+      "acc": 92.12,
+      "f1": 92.1,
+      "auc": 0.9598,
+      "sil": 0.204,
+      "fr": 0.2451
+    },
+    {
+      "name": "Classical Twin: 4-Unit MLP Bottleneck",
+      "dim": 4,
+      "comp": 16.0,
+      "acc": 99.81,
+      "f1": 99.81,
+      "auc": 1.0,
+      "sil": 0.0,
+      "fr": 0.0
+    }
+  ],
+  "best_tuned_C": 10.0,
+  "geometric_diff_gCQ": 2.072,
+  "mcnemar_q6_vs_pooled8": {
+    "p": 0.0,
+    "q6_only": 0,
+    "p8_only": 22
+  },
+  "mcnemar_q6_vs_pca4": {
+    "p": 0.0,
+    "q6_only": 1,
+    "pca4_only": 22
+  },
+  "q6_proxy_wilson_95": [
+    93.68,
+    97.19
+  ],
+  "icdr_5class_eval": [
+    {
+      "model": "Classical: Raw Pixels (64-d)",
+      "dim": 64,
+      "comp": 1.0,
+      "acc": 31.15,
+      "f1": 30.72,
+      "qwk": 0.1552,
+      "ref_sens": 59.94,
+      "ref_spec": 52.4,
+      "cm": [
+        [
+          47,
+          13,
+          18,
+          19,
+          7
+        ],
+        [
+          26,
+          23,
+          25,
+          15,
+          15
+        ],
+        [
+          32,
+          13,
+          28,
+          19,
+          12
+        ],
+        [
+          25,
+          12,
+          20,
+          38,
+          9
+        ],
+        [
+          30,
+          13,
+          17,
+          18,
+          26
+        ]
+      ]
+    },
+    {
+      "model": "Classical Twin: Pooled-8d",
+      "dim": 8,
+      "comp": 8.0,
+      "acc": 27.5,
+      "f1": 26.19,
+      "qwk": 0.1083,
+      "ref_sens": 50.64,
+      "ref_spec": 58.17,
+      "cm": [
+        [
+          51,
+          9,
+          14,
+          25,
+          5
+        ],
+        [
+          37,
+          24,
+          18,
+          18,
+          7
+        ],
+        [
+          47,
+          10,
+          16,
+          22,
+          9
+        ],
+        [
+          33,
+          9,
+          12,
+          37,
+          13
+        ],
+        [
+          38,
+          17,
+          13,
+          21,
+          15
+        ]
+      ]
+    },
+    {
+      "model": "Classical Twin: PCA-4",
+      "dim": 4,
+      "comp": 16.0,
+      "acc": 26.73,
+      "f1": 25.53,
+      "qwk": 0.0804,
+      "ref_sens": 50.64,
+      "ref_spec": 54.81,
+      "cm": [
+        [
+          47,
+          10,
+          18,
+          25,
+          4
+        ],
+        [
+          34,
+          23,
+          21,
+          19,
+          7
+        ],
+        [
+          43,
+          10,
+          17,
+          24,
+          10
+        ],
+        [
+          34,
+          9,
+          11,
+          38,
+          12
+        ],
+        [
+          39,
+          19,
+          11,
+          21,
+          14
+        ]
+      ]
+    },
+    {
+      "model": "Proposed #6: N4_L3_angle_full_pz",
+      "dim": 4,
+      "comp": 16.0,
+      "acc": 24.62,
+      "f1": 22.36,
+      "qwk": 0.0756,
+      "ref_sens": 40.71,
+      "ref_spec": 62.98,
+      "cm": [
+        [
+          58,
+          16,
+          8,
+          18,
+          4
+        ],
+        [
+          41,
+          16,
+          18,
+          23,
+          6
+        ],
+        [
+          58,
+          8,
+          11,
+          18,
+          9
+        ],
+        [
+          40,
+          16,
+          9,
+          30,
+          9
+        ],
+        [
+          47,
+          16,
+          13,
+          15,
+          13
+        ]
+      ]
+    }
+  ],
+  "multi_seed_10": [
+    {
+      "config": "N4_L3_angle_full_pz (SVC-RBF, Hybrid #6)",
+      "acc_mean_sd": "93.15 \u00b1 3.32",
+      "f1_mean_sd": "93.14 \u00b1 3.33",
+      "f1_min_max": "83.80\u201395.76%"
+    },
+    {
+      "config": "N4_L3_angle_none_pz (LogReg, Pure #2)",
+      "acc_mean_sd": "93.71 \u00b1 2.01",
+      "f1_mean_sd": "93.69 \u00b1 2.01",
+      "f1_min_max": "89.41\u201396.33%"
+    },
+    {
+      "config": "N4_L1_angle_none_pz (SVC-RBF, Minimalist)",
+      "acc_mean_sd": "96.48 \u00b1 0.75",
+      "f1_mean_sd": "96.47 \u00b1 0.75",
+      "f1_min_max": "95.37\u201397.30%"
+    }
+  ],
+  "noise_full520": {
+    "depolarizing": {
+      "N4_L3_angle_full_pz (Hybrid #6)": [
+        95.75,
+        93.02,
+        89.6,
+        66.69
+      ],
+      "N4_L3_angle_none_pz (Pure #2)": [
+        94.01,
+        93.6,
+        90.79,
+        58.02
+      ],
+      "N4_L1_angle_none_pz (Minimalist)": [
+        97.3,
+        96.14,
+        94.57,
+        92.57
+      ]
+    },
+    "bitflip": {
+      "N4_L3_angle_full_pz (Hybrid #6)": [
+        95.75,
+        93.79,
+        91.6,
+        80.16
+      ],
+      "N4_L3_angle_none_pz (Pure #2)": [
+        94.01,
+        93.6,
+        90.79,
+        46.48
+      ],
+      "N4_L1_angle_none_pz (Minimalist)": [
+        97.3,
+        96.91,
+        96.52,
+        95.54
+      ]
+    },
+    "phaseflip": {
+      "N4_L3_angle_full_pz (Hybrid #6)": [
+        95.75,
+        91.71,
+        89.17,
+        81.26
+      ],
+      "N4_L3_angle_none_pz (Pure #2)": [
+        94.01,
+        94.58,
+        92.8,
+        74.89
+      ],
+      "N4_L1_angle_none_pz (Minimalist)": [
+        97.3,
+        95.74,
+        93.79,
+        89.78
+      ]
+    }
+  },
+  "shot_noise_q6": {
+    "256": "92.22 \u00b1 2.55%",
+    "1024": "94.06 \u00b1 1.74%",
+    "4096": "94.80 \u00b1 1.97%"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "task1_provenance": {
+    "total_images": 5210,
+    "train_images": 4690,
+    "test_images": 520,
+    "source_totals": {
+      "EyePACS_LR": 3457,
+      "APTOS_GF_Hex": 813,
+      "Other_Compiled": 630,
+      "DDR_ID_007": 310
+    },
+    "train_class_x_source": {
+      "APTOS_GF_Hex": {
+        "0": 12,
+        "1": 158,
+        "2": 85,
+        "3": 281,
+        "4": 200
+      },
+      "DDR_ID_007": {
+        "0": 45,
+        "1": 27,
+        "2": 108,
+        "3": 20,
+        "4": 77
+      },
+      "EyePACS_LR": {
+        "0": 588,
+        "1": 707,
+        "2": 607,
+        "3": 589,
+        "4": 625
+      },
+      "Other_Compiled": {
+        "0": 293,
+        "1": 46,
+        "2": 138,
+        "3": 48,
+        "4": 36
+      }
+    },
+    "test_class_x_source": {
+      "APTOS_GF_Hex": {
+        "0": 2,
+        "1": 14,
+        "2": 9,
+        "3": 31,
+        "4": 21
+      },
+      "DDR_ID_007": {
+        "0": 4,
+        "1": 5,
+        "2": 12,
+        "3": 1,
+        "4": 11
+      },
+      "EyePACS_LR": {
+        "0": 62,
+        "1": 76,
+        "2": 69,
+        "3": 65,
+        "4": 69
+      },
+      "Other_Compiled": {
+        "0": 36,
+        "1": 9,
+        "2": 14,
+        "3": 7,
+        "4": 3
+      }
+    }
+  },
+  "task2_phash_audit": {
+    "method": "DCT_64bit_pHash_and_dHash",
+    "hamming_le_5_leaks": 78,
+    "hamming_le_8_leaks": 309,
+    "removed_per_class_le_5": {
+      "0": 16,
+      "1": 15,
+      "2": 10,
+      "3": 25,
+      "4": 12
+    },
+    "clean_test_remaining": 442,
+    "patient_id_overlap": 106
+  },
+  "task3_source_control": {
+    "sources": [
+      "APTOS_GF_Hex",
+      "DDR_ID_007",
+      "EyePACS_LR",
+      "Other_Compiled"
+    ],
+    "peripheral_linear_probe_acc_pct": 82.88,
+    "peripheral_linear_probe_macro_auc": 0.9494,
+    "confusion_matrix": [
+      [
+        63,
+        0,
+        3,
+        11
+      ],
+      [
+        1,
+        9,
+        9,
+        14
+      ],
+      [
+        4,
+        0,
+        336,
+        1
+      ],
+      [
+        12,
+        11,
+        23,
+        23
+      ]
+    ],
+    "confounded": true
+  },
+  "task4_eyepacs_sgkf5": {
+    "n_images": 3457,
+    "n_unique_patients": 2829,
+    "qwk": 0.0806,
+    "qwk_95_ci": [
+      0.0557,
+      0.1056
+    ],
+    "accuracy_pct": 19.84,
+    "macro_f1_pct": 13.88,
+    "referable_dr_sens_pct": 86.31,
+    "referable_dr_spec_pct": 18.07,
+    "referable_dr_auc": 0.5818,
+    "confusion_matrix_5x5": [
+      [
+        0,
+        140,
+        373,
+        136,
+        1
+      ],
+      [
+        1,
+        118,
+        466,
+        197,
+        1
+      ],
+      [
+        0,
+        85,
+        398,
+        192,
+        1
+      ],
+      [
+        1,
+        105,
+        377,
+        169,
+        2
+      ],
+      [
+        0,
+        86,
+        353,
+        254,
+        1
+      ]
+    ]
+  },
+  "task5_zero_shot_external": [
+    {
+      "dataset": "APTOS_GF_Hex",
+      "n_images": 813,
+      "qwk": 0.0097,
+      "qwk_95_ci": [
+        -0.0304,
+        0.0484
+      ],
+      "macro_f1_pct": 10.77,
+      "referable_dr_sens_pct": 96.33,
+      "referable_dr_spec_pct": 2.69,
+      "referable_dr_auc": 0.534,
+      "delta_qwk_gap": 0.0709
+    },
+    {
+      "dataset": "DDR_ID_007",
+      "n_images": 310,
+      "qwk": 0.0829,
+      "qwk_95_ci": [
+        0.0138,
+        0.1579
+      ],
+      "macro_f1_pct": 11.79,
+      "referable_dr_sens_pct": 96.51,
+      "referable_dr_spec_pct": 3.7,
+      "referable_dr_auc": 0.5649,
+      "delta_qwk_gap": -0.0023
+    }
+  ]
+}

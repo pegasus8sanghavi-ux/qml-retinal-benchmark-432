@@ -1,0 +1,126 @@
+{
+  "elapsed_s": 1653.9,
+  "classical_512_qwk": 0.8183,
+  "classical_512_acc": 71.35,
+  "qfe_512_qwk": 0.782,
+  "qfe_512_acc": 68.85,
+  "calibration": {
+    "classical_ece": 0.0571,
+    "classical_brier": 0.4132,
+    "qfe_ece": 0.1915,
+    "qfe_brier": 0.4907
+  },
+  "per_class_classical": [
+    {
+      "grade": "0: No DR",
+      "support": 104,
+      "sens_pct": 82.69,
+      "spec_pct": 93.27,
+      "prec_pct": 75.44,
+      "f1_pct": 78.9
+    },
+    {
+      "grade": "1: Mild",
+      "support": 104,
+      "sens_pct": 62.5,
+      "spec_pct": 93.27,
+      "prec_pct": 69.89,
+      "f1_pct": 65.99
+    },
+    {
+      "grade": "2: Moderate",
+      "support": 104,
+      "sens_pct": 61.54,
+      "spec_pct": 88.7,
+      "prec_pct": 57.66,
+      "f1_pct": 59.53
+    },
+    {
+      "grade": "3: Severe",
+      "support": 104,
+      "sens_pct": 75.0,
+      "spec_pct": 94.71,
+      "prec_pct": 78.0,
+      "f1_pct": 76.47
+    },
+    {
+      "grade": "4: PDR",
+      "support": 104,
+      "sens_pct": 75.0,
+      "spec_pct": 94.23,
+      "prec_pct": 76.47,
+      "f1_pct": 75.73
+    }
+  ],
+  "per_class_qfe": [
+    {
+      "grade": "0: No DR",
+      "support": 104,
+      "sens_pct": 78.85,
+      "spec_pct": 94.71,
+      "prec_pct": 78.85,
+      "f1_pct": 78.85
+    },
+    {
+      "grade": "1: Mild",
+      "support": 104,
+      "sens_pct": 69.23,
+      "spec_pct": 89.18,
+      "prec_pct": 61.54,
+      "f1_pct": 65.16
+    },
+    {
+      "grade": "2: Moderate",
+      "support": 104,
+      "sens_pct": 52.88,
+      "spec_pct": 90.14,
+      "prec_pct": 57.29,
+      "f1_pct": 55.0
+    },
+    {
+      "grade": "3: Severe",
+      "support": 104,
+      "sens_pct": 73.08,
+      "spec_pct": 92.55,
+      "prec_pct": 71.03,
+      "f1_pct": 72.04
+    },
+    {
+      "grade": "4: PDR",
+      "support": 104,
+      "sens_pct": 70.19,
+      "spec_pct": 94.47,
+      "prec_pct": 76.04,
+      "f1_pct": 73.0
+    }
+  ],
+  "external_validation": {
+    "eye_val": {
+      "n": 691,
+      "classical_qwk": 0.8191,
+      "classical_acc": 66.57,
+      "classical_auc": 0.9446,
+      "qfe_qwk": 0.8323,
+      "qfe_acc": 66.43,
+      "qfe_auc": 0.9253
+    },
+    "aptos": {
+      "n": 813,
+      "classical_qwk": 0.2537,
+      "classical_acc": 38.01,
+      "classical_auc": 0.6561,
+      "qfe_qwk": 0.2558,
+      "qfe_acc": 36.41,
+      "qfe_auc": 0.5962
+    },
+    "ddr": {
+      "n": 310,
+      "classical_qwk": 0.2378,
+      "classical_acc": 23.23,
+      "classical_auc": 0.8109,
+      "qfe_qwk": 0.2878,
+      "qfe_acc": 26.13,
+      "qfe_auc": 0.6895
+    }
+  }
+}
