@@ -17,3 +17,7 @@ Install Python 3.10 to 3.12 and the packages listed in requirements.md.
 4. python scripts/run_tasks1_2_clean442_twins.py
 5. python scripts/run_q1_clinical_and_external.py
 6. python scripts/run_q1_revision_experiments.py
+
+## 4. Dataset
+Download the 5,210-image 5-Class ICDR dataset from Kaggle:
+https://www.kaggle.com/datasets/bhavyakumarsanghavi/qml-retinal-benchmark-432-dataset

@@ -10,7 +10,7 @@
 [![Configurations: 432](https://img.shields.io/badge/QFE%20Configurations-432-purple.svg)](#methodology)
 [![Live Interactive Dashboard](https://img.shields.io/badge/Live%20Dashboard-GitHub%20Pages-orange.svg)](./docs/index.html)
 
-[Methodology](#methodology) · [Key Results](#key-results) · [Figures](#figures) · [Interactive Dashboard](#live-interactive-dashboard) · [Quick Start](start.md)
+[Methodology](#methodology) · [Key Results](#key-results) · [Figures](#figures) · [Interactive Dashboard](#live-interactive-dashboard) · [Quick Start](start.md) · [Dataset (Kaggle)](https://www.kaggle.com/datasets/bhavyakumarsanghavi/qml-retinal-benchmark-432-dataset)
 
 </div>
 
