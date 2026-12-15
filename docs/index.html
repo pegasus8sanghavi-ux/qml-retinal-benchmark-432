@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Quantum Feature Catalog — 108 Models Above 70% F1</title>
+<style>
+  :root{
+    --bg:#050a14; --surface:#0d1829; --card:#111e35;
+    --border:#1e3a5f; --text:#e2e8f0; --muted:#64748b;
+    --accent:#00ffc8; --accent2:#7c3aed; --accent3:#2563eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+  /* ── hero ─────────────────────────────────────────────────────── */
+  .hero{
+    background:linear-gradient(135deg,#050a14 0%,#0a1628 40%,#0d1f3c 70%,#050a14 100%);
+    padding:60px 40px 40px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(0,255,200,.08),transparent);
+    pointer-events:none;
+  }
+  .hero h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(135deg,#fff 30%,var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.4rem}
+  .hero p{color:var(--muted);font-size:1rem;max-width:700px;margin:0 auto}
+
+  /* ── stats bar ─────────────────────────────────────────────────── */
+  .stats-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:24px 40px;
+    background:var(--surface);border-bottom:1px solid var(--border)}
+  .stat-pill{background:var(--card);border:1px solid var(--border);border-radius:999px;
+    padding:8px 20px;font-size:.85rem;color:var(--muted);}
+  .stat-pill span{color:var(--accent);font-weight:700;font-size:1rem}
+
+  /* ── top cards ─────────────────────────────────────────────────── */
+  .top-section{padding:32px 40px 16px;max-width:1400px;margin:0 auto}
+  .top-title{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .top-cards{display:flex;gap:16px;flex-wrap:wrap}
+  .top-card{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:20px;text-decoration:none;color:var(--text);
+    transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px}
+  .top-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+  .medal{font-size:1.6rem}
+  .card-tag{font-size:.85rem;color:var(--muted);font-family:monospace}
+  .card-f1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .card-meta{font-size:.75rem;color:var(--muted)}
+  .card-latency{font-size:.75rem;color:#60a5fa}
+
+  /* ── filters ───────────────────────────────────────────────────── */
+  .filter-bar{padding:16px 40px;max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .filter-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-right:4px}
+  .filter-btn{
+    background:var(--card);border:1px solid var(--border);border-radius:6px;
+    color:var(--muted);font-size:.78rem;padding:5px 13px;cursor:pointer;transition:.15s;
+  }
+  .filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+  .search-box{margin-left:auto;background:var(--card);border:1px solid var(--border);
+    border-radius:6px;padding:6px 14px;color:var(--text);font-size:.85rem;width:220px}
+  .search-box:focus{outline:none;border-color:var(--accent)}
+
+  /* ── table ─────────────────────────────────────────────────────── */
+  .table-wrap{padding:8px 40px 60px;max-width:1400px;margin:0 auto;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead tr{background:var(--surface);border-bottom:2px solid var(--border)}
+  th{padding:10px 12px;color:var(--muted);font-weight:600;text-align:left;
+    text-transform:uppercase;letter-spacing:.07em;font-size:.72rem;white-space:nowrap;cursor:pointer}
+  th:hover{color:var(--accent)}
+  tbody tr{border-bottom:1px solid var(--border);transition:.1s}
+  tbody tr:hover{background:rgba(255,255,255,.025)}
+  tbody tr.hidden{display:none}
+  td{padding:9px 12px;white-space:nowrap}
+  .rank{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
+  .model-link{color:var(--accent);text-decoration:none;font-family:monospace;font-size:.8rem;font-weight:600}
+  .model-link:hover{text-decoration:underline}
+  .badge{border-radius:4px;padding:2px 8px;font-size:.72rem;font-weight:600;white-space:nowrap}
+  .tier-badge{border-radius:6px;padding:3px 10px;font-size:.72rem;font-weight:700;white-space:nowrap}
+  .metric{font-variant-numeric:tabular-nums;font-weight:600;color:#e2e8f0}
+  .latency{font-variant-numeric:tabular-nums;color:#60a5fa;font-size:.78rem}
+  .open-btn{background:var(--accent);color:#000;border-radius:5px;padding:4px 12px;
+    font-size:.75rem;font-weight:700;text-decoration:none;white-space:nowrap}
+  .open-btn:hover{opacity:.85}
+
+  /* ── footer ─────────────────────────────────────────────────────── */
+  .footer{text-align:center;padding:24px;color:var(--muted);font-size:.78rem;
+    border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>⚛ Quantum Feature Catalog</h1>
+  <p>108 configurations achieving Macro-F1 &gt; 70% — sorted by SVC-RBF performance.
+     Click any row to open the full interactive circuit diagram and analysis report.</p>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-pill">Total Models <span>108</span></div>
+  <div class="stat-pill">Best F1 <span>97.88%</span></div>
+  <div class="stat-pill">Mean F1 <span>94.33%</span></div>
+  <div class="stat-pill">S-Tier Models <span>32</span></div>
+  <div class="stat-pill">Angle Encoding <span>54</span></div>
+  <div class="stat-pill">IQP Encoding <span>54</span></div>
+</div>
+
+<!-- TOP 3 CARDS -->
+<div class="top-section">
+  <div class="top-title">🏆 Top Performing Configurations</div>
+  <div class="top-cards">
+
+    <a href="model_N8_L3_angle_ring_probs.html" class="top-card" style="border-top:3px solid #00ffc8">
+      <div class="medal">🥇</div>
+      <div class="card-tag">N8_L3_angle_ring_probs</div>
+      <div class="card-f1" style="color:#00ffc8">97.88% F1</div>
+      <div class="card-meta">8Q · angle · ring · probs</div>
+      <div class="card-latency">293.5 μs/sample</div>
+    </a>
+
+    <a href="model_N6_L3_iqp_ring_probs.html" class="top-card" style="border-top:3px solid #a78bfa">
+      <div class="medal">🥈</div>
+      <div class="card-tag">N6_L3_iqp_ring_probs</div>
+      <div class="card-f1" style="color:#a78bfa">97.88% F1</div>
+      <div class="card-meta">6Q · iqp · ring · probs</div>
+      <div class="card-latency">43.2 μs/sample</div>
+    </a>
+
+    <a href="model_N8_L1_angle_full_probs.html" class="top-card" style="border-top:3px solid #60a5fa">
+      <div class="medal">🥉</div>
+      <div class="card-tag">N8_L1_angle_full_probs</div>
+      <div class="card-f1" style="color:#60a5fa">97.88% F1</div>
+      <div class="card-meta">8Q · angle · full · probs</div>
+      <div class="card-latency">228.6 μs/sample</div>
+    </a>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Encoding:</span>
+  <button class="filter-btn active" onclick="setFilter('enc','all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('enc','angle',this)">Angle</button>
+  <button class="filter-btn" onclick="setFilter('enc','iqp',this)">IQP</button>
+
+  <span class="filter-label" style="margin-left:12px">Qubits:</span>
+  <button class="filter-btn active" onclick="setFilter('qubits','all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('qubits','4',this)">4Q</button>
+  <button class="filter-btn" onclick="setFilter('qubits','6',this)">6Q</button>
+  <button class="filter-btn" onclick="setFilter('qubits','8',this)">8Q</button>
+
+  <span class="filter-label" style="margin-left:12px">Tier:</span>
+  <button class="filter-btn active" onclick="setFilter('tier','all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('tier','S-Tier',this)">S-Tier</button>
+  <button class="filter-btn" onclick="setFilter('tier','A-Tier',this)">A-Tier</button>
+  <button class="filter-btn" onclick="setFilter('tier','B-Tier',this)">B-Tier</button>
+
+  <input class="search-box" type="text" placeholder="🔍 Search tag…" id="searchBox" oninput="filterTable()">
+</div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table id="modelTable">
+    <thead>
+      <tr>
+        <th onclick="sortTable(0)">#</th>
+        <th onclick="sortTable(1)">Config Tag</th>
+        <th onclick="sortTable(2)">Encoding</th>
+        <th onclick="sortTable(3)">Entangle</th>
+        <th onclick="sortTable(4)">Readout</th>
+        <th onclick="sortTable(5)">Qubits</th>
+        <th onclick="sortTable(6)">Depth</th>
+        <th onclick="sortTable(7)">Feat Dim</th>
+        <th onclick="sortTable(8)">SVC F1 ↓</th>
+        <th onclick="sortTable(9)">LogReg F1</th>
+        <th onclick="sortTable(10)">SVC Acc</th>
+        <th onclick="sortTable(11)">Latency</th>
+        <th onclick="sortTable(12)">Tier</th>
+        <th>Link</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#1</td>
+      <td><a href="model_N8_L3_angle_ring_probs.html" class="model-link">N8_L3_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">95.76%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">293.5 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#2</td>
+      <td><a href="model_N6_L3_iqp_ring_probs.html" class="model-link">N6_L3_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">88.80%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">43.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#3</td>
+      <td><a href="model_N8_L1_angle_full_probs.html" class="model-link">N8_L1_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">228.6 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L1_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#4</td>
+      <td><a href="model_N4_L3_angle_full_probs.html" class="model-link">N4_L3_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">92.46%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">16.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#5</td>
+      <td><a href="model_N8_L5_angle_full_probs.html" class="model-link">N8_L5_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">95.36%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">669.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L5_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9788">
+      <td class="rank">#6</td>
+      <td><a href="model_N4_L3_angle_full_pz.html" class="model-link">N4_L3_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">97.88%</td>
+      <td class="metric">94.79%</td>
+      <td class="metric">97.88%</td>
+      <td class="latency">18.0 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9769">
+      <td class="rank">#7</td>
+      <td><a href="model_N6_L5_angle_ring_probs.html" class="model-link">N6_L5_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">97.69%</td>
+      <td class="metric">95.15%</td>
+      <td class="metric">97.69%</td>
+      <td class="latency">56.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9768">
+      <td class="rank">#8</td>
+      <td><a href="model_N8_L5_iqp_full_probs.html" class="model-link">N8_L5_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">97.68%</td>
+      <td class="metric">90.38%</td>
+      <td class="metric">97.69%</td>
+      <td class="latency">758.7 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9768">
+      <td class="rank">#9</td>
+      <td><a href="model_N6_L5_angle_full_probs.html" class="model-link">N6_L5_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">97.68%</td>
+      <td class="metric">95.94%</td>
+      <td class="metric">97.69%</td>
+      <td class="latency">74.7 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#10</td>
+      <td><a href="model_N8_L1_angle_none_probs.html" class="model-link">N8_L1_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">96.15%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">203.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L1_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#11</td>
+      <td><a href="model_N8_L5_angle_ring_probs.html" class="model-link">N8_L5_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">94.21%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">479.5 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L5_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#12</td>
+      <td><a href="model_N8_L3_iqp_full_probs.html" class="model-link">N8_L3_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">91.35%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">517.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#13</td>
+      <td><a href="model_N4_L5_angle_full_probs.html" class="model-link">N4_L5_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">95.76%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">22.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L5_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#14</td>
+      <td><a href="model_N4_L3_angle_none_pz.html" class="model-link">N4_L3_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">12.7 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#15</td>
+      <td><a href="model_N4_L5_angle_ring_probs.html" class="model-link">N4_L5_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">94.18%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">18.4 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L5_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9749">
+      <td class="rank">#16</td>
+      <td><a href="model_N4_L3_angle_ring_probs.html" class="model-link">N4_L3_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">97.49%</td>
+      <td class="metric">95.55%</td>
+      <td class="metric">97.50%</td>
+      <td class="latency">14.4 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9730">
+      <td class="rank">#17</td>
+      <td><a href="model_N8_L3_iqp_none_probs.html" class="model-link">N8_L3_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.30%</td>
+      <td class="metric">91.92%</td>
+      <td class="metric">97.31%</td>
+      <td class="latency">369.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9730">
+      <td class="rank">#18</td>
+      <td><a href="model_N8_L1_angle_ring_probs.html" class="model-link">N8_L1_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">97.30%</td>
+      <td class="metric">96.34%</td>
+      <td class="metric">97.31%</td>
+      <td class="latency">190.6 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L1_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9730">
+      <td class="rank">#19</td>
+      <td><a href="model_N6_L5_angle_ring_pz.html" class="model-link">N6_L5_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">97.30%</td>
+      <td class="metric">92.24%</td>
+      <td class="metric">97.31%</td>
+      <td class="latency">58.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#20</td>
+      <td><a href="model_N6_L5_angle_none_pz.html" class="model-link">N6_L5_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">94.79%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">48.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#21</td>
+      <td><a href="model_N6_L3_angle_none_pz.html" class="model-link">N6_L3_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">37.4 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L3_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#22</td>
+      <td><a href="model_N8_L3_iqp_ring_probs.html" class="model-link">N8_L3_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">91.90%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">363.9 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#23</td>
+      <td><a href="model_N4_L3_angle_none_probs.html" class="model-link">N4_L3_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">96.33%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">10.9 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#24</td>
+      <td><a href="model_N6_L5_iqp_ring_probs.html" class="model-link">N6_L5_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">90.72%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">63.1 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#25</td>
+      <td><a href="model_N8_L3_angle_full_probs.html" class="model-link">N8_L3_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">93.06%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">500.6 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#26</td>
+      <td><a href="model_N6_L3_angle_none_probs.html" class="model-link">N6_L3_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">96.33%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">31.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L3_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#27</td>
+      <td><a href="model_N6_L5_iqp_full_probs.html" class="model-link">N6_L5_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">87.83%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">77.0 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#28</td>
+      <td><a href="model_N6_L3_iqp_full_probs.html" class="model-link">N6_L3_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">91.51%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">56.4 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#29</td>
+      <td><a href="model_N6_L3_angle_ring_probs.html" class="model-link">N6_L3_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">93.83%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">38.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L3_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#30</td>
+      <td><a href="model_N8_L3_angle_none_probs.html" class="model-link">N8_L3_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>256</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">96.33%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">344.3 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N8_L3_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="S-Tier"
+        data-f1="0.9711">
+      <td class="rank">#31</td>
+      <td><a href="model_N4_L3_iqp_ring_probs.html" class="model-link">N4_L3_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">85.34%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">15.2 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="S-Tier"
+        data-f1="0.9710">
+      <td class="rank">#32</td>
+      <td><a href="model_N6_L5_angle_full_pz.html" class="model-link">N6_L5_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">97.10%</td>
+      <td class="metric">88.27%</td>
+      <td class="metric">97.12%</td>
+      <td class="latency">77.5 μs</td>
+      <td><span class="tier-badge" style="background:#00ffc822;color:#00ffc8;border:1px solid #00ffc855">S-Tier</span></td>
+      <td><a href="model_N6_L5_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9692">
+      <td class="rank">#33</td>
+      <td><a href="model_N4_L5_iqp_full_probs.html" class="model-link">N4_L5_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">96.92%</td>
+      <td class="metric">88.02%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">23.4 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#34</td>
+      <td><a href="model_N4_L1_angle_full_probs.html" class="model-link">N4_L1_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">93.44%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">10.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#35</td>
+      <td><a href="model_N6_L3_angle_full_probs.html" class="model-link">N6_L3_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">93.43%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">52.6 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#36</td>
+      <td><a href="model_N8_L1_angle_none_pz.html" class="model-link">N8_L1_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">97.11%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">199.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L1_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#37</td>
+      <td><a href="model_N4_L5_iqp_ring_probs.html" class="model-link">N4_L5_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">85.72%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">20.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#38</td>
+      <td><a href="model_N8_L3_angle_none_pz.html" class="model-link">N8_L3_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">334.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L3_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9691">
+      <td class="rank">#39</td>
+      <td><a href="model_N6_L1_angle_none_probs.html" class="model-link">N6_L1_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">96.91%</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">96.92%</td>
+      <td class="latency">20.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9673">
+      <td class="rank">#40</td>
+      <td><a href="model_N6_L3_iqp_none_probs.html" class="model-link">N6_L3_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>64</td>
+      <td class="metric">96.73%</td>
+      <td class="metric">89.60%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">37.6 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9673">
+      <td class="rank">#41</td>
+      <td><a href="model_N4_L1_angle_ring_probs.html" class="model-link">N4_L1_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">96.73%</td>
+      <td class="metric">95.18%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">9.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9672">
+      <td class="rank">#42</td>
+      <td><a href="model_N4_L3_iqp_full_probs.html" class="model-link">N4_L3_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">85.23%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">18.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9672">
+      <td class="rank">#43</td>
+      <td><a href="model_N6_L5_angle_none_probs.html" class="model-link">N6_L5_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">92.63%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">45.9 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L5_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9672">
+      <td class="rank">#44</td>
+      <td><a href="model_N8_L5_iqp_ring_probs.html" class="model-link">N8_L5_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">88.65%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">558.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9672">
+      <td class="rank">#45</td>
+      <td><a href="model_N8_L5_angle_none_probs.html" class="model-link">N8_L5_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">92.43%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">414.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9672">
+      <td class="rank">#46</td>
+      <td><a href="model_N4_L1_angle_none_probs.html" class="model-link">N4_L1_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">96.72%</td>
+      <td class="metric">94.60%</td>
+      <td class="metric">96.73%</td>
+      <td class="latency">8.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9653">
+      <td class="rank">#47</td>
+      <td><a href="model_N8_L5_iqp_none_probs.html" class="model-link">N8_L5_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>256</td>
+      <td class="metric">96.53%</td>
+      <td class="metric">93.45%</td>
+      <td class="metric">96.54%</td>
+      <td class="latency">431.5 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9653">
+      <td class="rank">#48</td>
+      <td><a href="model_N8_L5_angle_none_pz.html" class="model-link">N8_L5_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">96.53%</td>
+      <td class="metric">96.34%</td>
+      <td class="metric">96.54%</td>
+      <td class="latency">336.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9653">
+      <td class="rank">#49</td>
+      <td><a href="model_N6_L1_angle_ring_probs.html" class="model-link">N6_L1_angle_ring_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">96.53%</td>
+      <td class="metric">95.17%</td>
+      <td class="metric">96.54%</td>
+      <td class="latency">23.4 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9653">
+      <td class="rank">#50</td>
+      <td><a href="model_N4_L1_angle_none_pz.html" class="model-link">N4_L1_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">96.53%</td>
+      <td class="metric">95.18%</td>
+      <td class="metric">96.54%</td>
+      <td class="latency">10.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9653">
+      <td class="rank">#51</td>
+      <td><a href="model_N4_L5_angle_none_probs.html" class="model-link">N4_L5_angle_none_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">96.53%</td>
+      <td class="metric">95.17%</td>
+      <td class="metric">96.54%</td>
+      <td class="latency">13.8 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_angle_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9634">
+      <td class="rank">#52</td>
+      <td><a href="model_N8_L3_iqp_none_pz.html" class="model-link">N8_L3_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">96.34%</td>
+      <td class="metric">95.38%</td>
+      <td class="metric">96.35%</td>
+      <td class="latency">292.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9633">
+      <td class="rank">#53</td>
+      <td><a href="model_N6_L1_angle_none_pz.html" class="model-link">N6_L1_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">96.33%</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">96.35%</td>
+      <td class="latency">23.6 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9614">
+      <td class="rank">#54</td>
+      <td><a href="model_N8_L1_angle_full_pz.html" class="model-link">N8_L1_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">83.03%</td>
+      <td class="metric">96.15%</td>
+      <td class="latency">220.9 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L1_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9614">
+      <td class="rank">#55</td>
+      <td><a href="model_N8_L3_angle_ring_pz.html" class="model-link">N8_L3_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">94.61%</td>
+      <td class="metric">96.15%</td>
+      <td class="latency">391.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L3_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9614">
+      <td class="rank">#56</td>
+      <td><a href="model_N8_L3_angle_full_pz.html" class="model-link">N8_L3_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">87.62%</td>
+      <td class="metric">96.15%</td>
+      <td class="latency">528.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L3_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9614">
+      <td class="rank">#57</td>
+      <td><a href="model_N4_L5_angle_none_pz.html" class="model-link">N4_L5_angle_none_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">95.75%</td>
+      <td class="metric">96.15%</td>
+      <td class="latency">15.5 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_angle_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9614">
+      <td class="rank">#58</td>
+      <td><a href="model_N8_L5_angle_full_pz.html" class="model-link">N8_L5_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">96.14%</td>
+      <td class="metric">91.51%</td>
+      <td class="metric">96.15%</td>
+      <td class="latency">577.5 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9595">
+      <td class="rank">#59</td>
+      <td><a href="model_N4_L5_iqp_none_probs.html" class="model-link">N4_L5_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>16</td>
+      <td class="metric">95.95%</td>
+      <td class="metric">88.25%</td>
+      <td class="metric">95.96%</td>
+      <td class="latency">15.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9556">
+      <td class="rank">#60</td>
+      <td><a href="model_N6_L5_iqp_none_probs.html" class="model-link">N6_L5_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>64</td>
+      <td class="metric">95.56%</td>
+      <td class="metric">90.36%</td>
+      <td class="metric">95.58%</td>
+      <td class="latency">50.5 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9556">
+      <td class="rank">#61</td>
+      <td><a href="model_N8_L5_angle_ring_pz.html" class="model-link">N8_L5_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">95.56%</td>
+      <td class="metric">91.91%</td>
+      <td class="metric">95.58%</td>
+      <td class="latency">381.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9555">
+      <td class="rank">#62</td>
+      <td><a href="model_N6_L3_angle_ring_pz.html" class="model-link">N6_L3_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">95.55%</td>
+      <td class="metric">92.65%</td>
+      <td class="metric">95.58%</td>
+      <td class="latency">42.4 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9555">
+      <td class="rank">#63</td>
+      <td><a href="model_N4_L5_angle_full_pz.html" class="model-link">N4_L5_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">95.55%</td>
+      <td class="metric">84.94%</td>
+      <td class="metric">95.58%</td>
+      <td class="latency">23.6 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9537">
+      <td class="rank">#64</td>
+      <td><a href="model_N8_L1_iqp_full_probs.html" class="model-link">N8_L1_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">95.37%</td>
+      <td class="metric">83.27%</td>
+      <td class="metric">95.38%</td>
+      <td class="latency">238.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9537">
+      <td class="rank">#65</td>
+      <td><a href="model_N6_L1_angle_full_probs.html" class="model-link">N6_L1_angle_full_probs</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">95.37%</td>
+      <td class="metric">94.80%</td>
+      <td class="metric">95.38%</td>
+      <td class="latency">28.0 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9536">
+      <td class="rank">#66</td>
+      <td><a href="model_N4_L3_angle_ring_pz.html" class="model-link">N4_L3_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">95.36%</td>
+      <td class="metric">91.52%</td>
+      <td class="metric">95.38%</td>
+      <td class="latency">15.4 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L3_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9518">
+      <td class="rank">#67</td>
+      <td><a href="model_N8_L1_iqp_none_probs.html" class="model-link">N8_L1_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">95.18%</td>
+      <td class="metric">82.50%</td>
+      <td class="metric">95.19%</td>
+      <td class="latency">181.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9518">
+      <td class="rank">#68</td>
+      <td><a href="model_N8_L1_iqp_ring_probs.html" class="model-link">N8_L1_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>256</td>
+      <td class="metric">95.18%</td>
+      <td class="metric">82.49%</td>
+      <td class="metric">95.19%</td>
+      <td class="latency">197.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9499">
+      <td class="rank">#69</td>
+      <td><a href="model_N4_L5_angle_ring_pz.html" class="model-link">N4_L5_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">94.99%</td>
+      <td class="metric">80.96%</td>
+      <td class="metric">95.00%</td>
+      <td class="latency">19.8 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L5_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9498">
+      <td class="rank">#70</td>
+      <td><a href="model_N8_L5_iqp_none_pz.html" class="model-link">N8_L5_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">94.98%</td>
+      <td class="metric">93.45%</td>
+      <td class="metric">95.00%</td>
+      <td class="latency">496.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9479">
+      <td class="rank">#71</td>
+      <td><a href="model_N6_L1_iqp_ring_probs.html" class="model-link">N6_L1_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">94.79%</td>
+      <td class="metric">89.59%</td>
+      <td class="metric">94.81%</td>
+      <td class="latency">27.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9459">
+      <td class="rank">#72</td>
+      <td><a href="model_N6_L1_iqp_full_probs.html" class="model-link">N6_L1_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">94.59%</td>
+      <td class="metric">82.07%</td>
+      <td class="metric">94.62%</td>
+      <td class="latency">33.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9441">
+      <td class="rank">#73</td>
+      <td><a href="model_N6_L3_angle_full_pz.html" class="model-link">N6_L3_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">94.41%</td>
+      <td class="metric">86.32%</td>
+      <td class="metric">94.42%</td>
+      <td class="latency">54.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9401">
+      <td class="rank">#74</td>
+      <td><a href="model_N6_L1_iqp_none_probs.html" class="model-link">N6_L1_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>64</td>
+      <td class="metric">94.01%</td>
+      <td class="metric">84.23%</td>
+      <td class="metric">94.04%</td>
+      <td class="latency">26.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9384">
+      <td class="rank">#75</td>
+      <td><a href="model_N6_L1_angle_full_pz.html" class="model-link">N6_L1_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">93.84%</td>
+      <td class="metric">86.31%</td>
+      <td class="metric">93.85%</td>
+      <td class="latency">32.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9363">
+      <td class="rank">#76</td>
+      <td><a href="model_N4_L1_iqp_ring_probs.html" class="model-link">N4_L1_iqp_ring_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">93.63%</td>
+      <td class="metric">81.25%</td>
+      <td class="metric">93.65%</td>
+      <td class="latency">11.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_ring_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9362">
+      <td class="rank">#77</td>
+      <td><a href="model_N4_L3_iqp_none_probs.html" class="model-link">N4_L3_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>16</td>
+      <td class="metric">93.62%</td>
+      <td class="metric">87.09%</td>
+      <td class="metric">93.65%</td>
+      <td class="latency">13.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9346">
+      <td class="rank">#78</td>
+      <td><a href="model_N6_L3_iqp_none_pz.html" class="model-link">N6_L3_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">93.46%</td>
+      <td class="metric">87.50%</td>
+      <td class="metric">93.46%</td>
+      <td class="latency">45.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9344">
+      <td class="rank">#79</td>
+      <td><a href="model_N6_L5_iqp_ring_pz.html" class="model-link">N6_L5_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">93.44%</td>
+      <td class="metric">73.70%</td>
+      <td class="metric">93.46%</td>
+      <td class="latency">69.3 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9325">
+      <td class="rank">#80</td>
+      <td><a href="model_N4_L1_angle_full_pz.html" class="model-link">N4_L1_angle_full_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">93.25%</td>
+      <td class="metric">91.88%</td>
+      <td class="metric">93.27%</td>
+      <td class="latency">11.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9324">
+      <td class="rank">#81</td>
+      <td><a href="model_N4_L1_angle_ring_pz.html" class="model-link">N4_L1_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">93.24%</td>
+      <td class="metric">81.23%</td>
+      <td class="metric">93.27%</td>
+      <td class="latency">10.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9323">
+      <td class="rank">#82</td>
+      <td><a href="model_N6_L5_iqp_full_pz.html" class="model-link">N6_L5_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">93.23%</td>
+      <td class="metric">67.98%</td>
+      <td class="metric">93.27%</td>
+      <td class="latency">88.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9301">
+      <td class="rank">#83</td>
+      <td><a href="model_N6_L1_angle_ring_pz.html" class="model-link">N6_L1_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">93.01%</td>
+      <td class="metric">90.70%</td>
+      <td class="metric">93.08%</td>
+      <td class="latency">27.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L1_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="A-Tier"
+        data-f1="0.9248">
+      <td class="rank">#84</td>
+      <td><a href="model_N4_L1_iqp_full_probs.html" class="model-link">N4_L1_iqp_full_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">92.48%</td>
+      <td class="metric">84.71%</td>
+      <td class="metric">92.50%</td>
+      <td class="latency">11.7 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_full_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="A-Tier"
+        data-f1="0.9229">
+      <td class="rank">#85</td>
+      <td><a href="model_N8_L5_iqp_ring_pz.html" class="model-link">N8_L5_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">92.29%</td>
+      <td class="metric">79.80%</td>
+      <td class="metric">92.31%</td>
+      <td class="latency">434.2 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="A-Tier"
+        data-f1="0.9228">
+      <td class="rank">#86</td>
+      <td><a href="model_N6_L3_iqp_ring_pz.html" class="model-link">N6_L3_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">92.28%</td>
+      <td class="metric">84.11%</td>
+      <td class="metric">92.31%</td>
+      <td class="latency">46.1 μs</td>
+      <td><span class="tier-badge" style="background:#7c3aed22;color:#7c3aed;border:1px solid #7c3aed55">A-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.9190">
+      <td class="rank">#87</td>
+      <td><a href="model_N8_L3_iqp_ring_pz.html" class="model-link">N8_L3_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">91.90%</td>
+      <td class="metric">78.11%</td>
+      <td class="metric">91.92%</td>
+      <td class="latency">384.6 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.9190">
+      <td class="rank">#88</td>
+      <td><a href="model_N8_L5_iqp_full_pz.html" class="model-link">N8_L5_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="metric">91.90%</td>
+      <td class="metric">78.60%</td>
+      <td class="metric">91.92%</td>
+      <td class="latency">779.3 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L5_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.9171">
+      <td class="rank">#89</td>
+      <td><a href="model_N8_L3_iqp_full_pz.html" class="model-link">N8_L3_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>3</td>
+      <td>8</td>
+      <td class="metric">91.71%</td>
+      <td class="metric">84.03%</td>
+      <td class="metric">91.73%</td>
+      <td class="latency">431.1 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L3_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="B-Tier"
+        data-f1="0.9171">
+      <td class="rank">#90</td>
+      <td><a href="model_N6_L1_iqp_full_pz.html" class="model-link">N6_L1_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">91.71%</td>
+      <td class="metric">77.97%</td>
+      <td class="metric">91.73%</td>
+      <td class="latency">36.3 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="probs"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.9171">
+      <td class="rank">#91</td>
+      <td><a href="model_N4_L1_iqp_none_probs.html" class="model-link">N4_L1_iqp_none_probs</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#05966920;color:#059669;border:1px solid #05966940">probs</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>16</td>
+      <td class="metric">91.71%</td>
+      <td class="metric">82.42%</td>
+      <td class="metric">91.73%</td>
+      <td class="latency">10.2 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_none_probs.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.9096">
+      <td class="rank">#92</td>
+      <td><a href="model_N4_L3_iqp_ring_pz.html" class="model-link">N4_L3_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">90.96%</td>
+      <td class="metric">77.25%</td>
+      <td class="metric">90.96%</td>
+      <td class="latency">17.5 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.9057">
+      <td class="rank">#93</td>
+      <td><a href="model_N4_L5_iqp_ring_pz.html" class="model-link">N4_L5_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">90.57%</td>
+      <td class="metric">67.52%</td>
+      <td class="metric">90.58%</td>
+      <td class="latency">22.8 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.9056">
+      <td class="rank">#94</td>
+      <td><a href="model_N8_L1_iqp_full_pz.html" class="model-link">N8_L1_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">90.56%</td>
+      <td class="metric">82.63%</td>
+      <td class="metric">90.58%</td>
+      <td class="latency">228.4 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="B-Tier"
+        data-f1="0.9037">
+      <td class="rank">#95</td>
+      <td><a href="model_N6_L5_iqp_none_pz.html" class="model-link">N6_L5_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>5</td>
+      <td>6</td>
+      <td class="metric">90.37%</td>
+      <td class="metric">87.69%</td>
+      <td class="metric">90.38%</td>
+      <td class="latency">50.9 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N6_L5_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="angle"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.8970">
+      <td class="rank">#96</td>
+      <td><a href="model_N8_L1_angle_ring_pz.html" class="model-link">N8_L1_angle_ring_pz</a></td>
+      <td><span class="badge" style="background:#2563eb20;color:#2563eb;border:1px solid #2563eb40">angle</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">89.70%</td>
+      <td class="metric">88.77%</td>
+      <td class="metric">89.81%</td>
+      <td class="latency">228.2 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L1_angle_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8941">
+      <td class="rank">#97</td>
+      <td><a href="model_N4_L5_iqp_none_pz.html" class="model-link">N4_L5_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">89.41%</td>
+      <td class="metric">83.65%</td>
+      <td class="metric">89.42%</td>
+      <td class="latency">17.9 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="B-Tier"
+        data-f1="0.8882">
+      <td class="rank">#98</td>
+      <td><a href="model_N6_L1_iqp_ring_pz.html" class="model-link">N6_L1_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">88.82%</td>
+      <td class="metric">69.19%</td>
+      <td class="metric">88.85%</td>
+      <td class="latency">30.7 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="B-Tier"
+        data-f1="0.8844">
+      <td class="rank">#99</td>
+      <td><a href="model_N6_L3_iqp_full_pz.html" class="model-link">N6_L3_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>3</td>
+      <td>6</td>
+      <td class="metric">88.44%</td>
+      <td class="metric">78.15%</td>
+      <td class="metric">88.46%</td>
+      <td class="latency">58.0 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N6_L3_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8823">
+      <td class="rank">#100</td>
+      <td><a href="model_N4_L1_iqp_full_pz.html" class="model-link">N4_L1_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">88.23%</td>
+      <td class="metric">79.53%</td>
+      <td class="metric">88.27%</td>
+      <td class="latency">12.7 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8819">
+      <td class="rank">#101</td>
+      <td><a href="model_N4_L3_iqp_full_pz.html" class="model-link">N4_L3_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">88.19%</td>
+      <td class="metric">76.82%</td>
+      <td class="metric">88.27%</td>
+      <td class="latency">19.0 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8805">
+      <td class="rank">#102</td>
+      <td><a href="model_N4_L1_iqp_ring_pz.html" class="model-link">N4_L1_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">88.05%</td>
+      <td class="metric">80.11%</td>
+      <td class="metric">88.08%</td>
+      <td class="latency">12.7 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8731">
+      <td class="rank">#103</td>
+      <td><a href="model_N4_L3_iqp_none_pz.html" class="model-link">N4_L3_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>3</td>
+      <td>4</td>
+      <td class="metric">87.31%</td>
+      <td class="metric">83.08%</td>
+      <td class="metric">87.31%</td>
+      <td class="latency">14.6 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L3_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="full"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="B-Tier"
+        data-f1="0.8651">
+      <td class="rank">#104</td>
+      <td><a href="model_N4_L5_iqp_full_pz.html" class="model-link">N4_L5_iqp_full_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#db277720;color:#db2777;border:1px solid #db277740">full</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>5</td>
+      <td>4</td>
+      <td class="metric">86.51%</td>
+      <td class="metric">69.03%</td>
+      <td class="metric">86.54%</td>
+      <td class="latency">26.9 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N4_L5_iqp_full_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="ring"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="B-Tier"
+        data-f1="0.8531">
+      <td class="rank">#105</td>
+      <td><a href="model_N8_L1_iqp_ring_pz.html" class="model-link">N8_L1_iqp_ring_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#0891b220;color:#0891b2;border:1px solid #0891b240">ring</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">85.31%</td>
+      <td class="metric">73.11%</td>
+      <td class="metric">85.38%</td>
+      <td class="latency">240.3 μs</td>
+      <td><span class="tier-badge" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb55">B-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_ring_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="8"
+        data-tier="D-Tier"
+        data-f1="0.7344">
+      <td class="rank">#106</td>
+      <td><a href="model_N8_L1_iqp_none_pz.html" class="model-link">N8_L1_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>8</td>
+      <td>1</td>
+      <td>8</td>
+      <td class="metric">73.44%</td>
+      <td class="metric">65.34%</td>
+      <td class="metric">73.46%</td>
+      <td class="latency">209.0 μs</td>
+      <td><span class="tier-badge" style="background:#6b728022;color:#6b7280;border:1px solid #6b728055">D-Tier</span></td>
+      <td><a href="model_N8_L1_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="6"
+        data-tier="D-Tier"
+        data-f1="0.7323">
+      <td class="rank">#107</td>
+      <td><a href="model_N6_L1_iqp_none_pz.html" class="model-link">N6_L1_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>6</td>
+      <td>1</td>
+      <td>6</td>
+      <td class="metric">73.23%</td>
+      <td class="metric">68.40%</td>
+      <td class="metric">73.27%</td>
+      <td class="latency">30.5 μs</td>
+      <td><span class="tier-badge" style="background:#6b728022;color:#6b7280;border:1px solid #6b728055">D-Tier</span></td>
+      <td><a href="model_N6_L1_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+
+    <tr class="model-row"
+        data-enc="iqp"
+        data-ent="none"
+        data-rd="pz"
+        data-qubits="4"
+        data-tier="D-Tier"
+        data-f1="0.7068">
+      <td class="rank">#108</td>
+      <td><a href="model_N4_L1_iqp_none_pz.html" class="model-link">N4_L1_iqp_none_pz</a></td>
+      <td><span class="badge" style="background:#7c3aed20;color:#7c3aed;border:1px solid #7c3aed40">iqp</span></td>
+      <td><span class="badge" style="background:#6b728020;color:#6b7280;border:1px solid #6b728040">none</span></td>
+      <td><span class="badge" style="background:#d9770620;color:#d97706;border:1px solid #d9770640">pz</span></td>
+      <td>4</td>
+      <td>1</td>
+      <td>4</td>
+      <td class="metric">70.68%</td>
+      <td class="metric">66.39%</td>
+      <td class="metric">70.77%</td>
+      <td class="latency">12.9 μs</td>
+      <td><span class="tier-badge" style="background:#6b728022;color:#6b7280;border:1px solid #6b728055">D-Tier</span></td>
+      <td><a href="model_N4_L1_iqp_none_pz.html" class="open-btn">Open →</a></td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  Quantum Feature Extraction Catalog · 108 Configurations · PennyLane + Scikit-learn · All timings on 5,210 patches
+</div>
+
+<script>
+  // ── active filter state ──────────────────────────────────────────
+  const filters = {enc:'all', qubits:'all', tier:'all'};
+
+  function setFilter(key, val, btn) {
+    filters[key] = val;
+    // reset sibling buttons
+    btn.closest('.filter-bar').querySelectorAll(`.filter-btn`).forEach(b => {
+      if (b.onclick && b.onclick.toString().includes(`'${key}'`)) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    filterTable();
+  }
+
+  function filterTable() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    document.querySelectorAll('#tableBody .model-row').forEach(row => {
+      const enc    = row.dataset.enc;
+      const qubits = row.dataset.qubits;
+      const tier   = row.dataset.tier;
+      const tag    = row.querySelector('.model-link').textContent.toLowerCase();
+
+      const matchEnc    = filters.enc    === 'all' || enc    === filters.enc;
+      const matchQubits = filters.qubits === 'all' || qubits === filters.qubits;
+      const matchTier   = filters.tier   === 'all' || tier   === filters.tier;
+      const matchSearch = !q || tag.includes(q);
+
+      row.classList.toggle('hidden', !(matchEnc && matchQubits && matchTier && matchSearch));
+    });
+  }
+
+  // ── column sort ──────────────────────────────────────────────────
+  let sortDir = {};
+  function sortTable(col) {
+    const tbody = document.getElementById('tableBody');
+    const rows  = Array.from(tbody.querySelectorAll('tr.model-row:not(.hidden)'));
+    sortDir[col] = !sortDir[col];
+    rows.sort((a,b) => {
+      let av = a.cells[col].textContent.trim().replace(/[%μs↓]/g,'');
+      let bv = b.cells[col].textContent.trim().replace(/[%μs↓]/g,'');
+      const an = parseFloat(av), bn = parseFloat(bv);
+      if (!isNaN(an) && !isNaN(bn)) return sortDir[col] ? an-bn : bn-an;
+      return sortDir[col] ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
+</script>
+
+</body>
+</html>
