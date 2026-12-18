@@ -1,3 +1,4 @@
+# EyePACS single source 5-fold ane external dataset test ahiya che
 from __future__ import annotations
 
 import json
@@ -33,6 +34,7 @@ from evaluation import qcircuits
 W_MAT = torch.tensor([[((i - j) ** 2) / 16.0 for j in range(5)] for i in range(5)], dtype=torch.float32)
 
 
+# aa function classify_source niche mujab nu kam ane calculation kare che
 def classify_source(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return "EyePACS_LR"
@@ -43,12 +45,14 @@ def classify_source(fname: str) -> str:
     return "Other_Compiled"
 
 
+# aa function extract_patient_id niche mujab nu kam ane calculation kare che
 def extract_patient_id(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return fname.split("_")[0]
     return fname.rsplit(".", 1)[0]
 
 
+# aa function preprocess_fundus_512 niche mujab nu kam ane calculation kare che
 def preprocess_fundus_512(bgr: np.ndarray) -> np.ndarray:
     rgb = cv2.cvtColor(cv2.resize(bgr, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
     blur = cv2.GaussianBlur(rgb, (0, 0), sigmaX=16)
@@ -56,6 +60,7 @@ def preprocess_fundus_512(bgr: np.ndarray) -> np.ndarray:
     return cv2.addWeighted(rgb, 0.5, ben, 0.5, 0)
 
 
+# aa function diff_qwk_loss niche mujab nu kam ane calculation kare che
 def diff_qwk_loss(logits: torch.Tensor, targets: torch.Tensor, device: torch.device) -> torch.Tensor:
     probs = torch.softmax(logits, dim=1)
     y_oh = torch.zeros_like(probs).scatter_(1, targets.unsqueeze(1), 1.0)
@@ -65,16 +70,20 @@ def diff_qwk_loss(logits: torch.Tensor, targets: torch.Tensor, device: torch.dev
     return (W * O).sum() / ((W * E).sum() + 1e-8)
 
 
+# aa class MemmapDataset data ane model nu structure sambhale che
 class MemmapDataset(Dataset):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, mm: np.memmap, indices: np.ndarray, labels: np.ndarray, transform=None):
         self.mm = mm
         self.indices = indices
         self.labels = labels
         self.transform = transform
 
+    # aa function __len__ niche mujab nu kam ane calculation kare che
     def __len__(self):
         return len(self.indices)
 
+    # aa function __getitem__ niche mujab nu kam ane calculation kare che
     def __getitem__(self, i):
         idx = int(self.indices[i])
         arr = np.array(self.mm[idx], copy=True)
@@ -84,7 +93,9 @@ class MemmapDataset(Dataset):
         return img_t, int(self.labels[idx])
 
 
+# aa class ResNet50Bottleneck16 data ane model nu structure sambhale che
 class ResNet50Bottleneck16(nn.Module):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, bot_dim=16):
         super().__init__()
         self.backbone = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
@@ -99,12 +110,14 @@ class ResNet50Bottleneck16(nn.Module):
         )
         self.head = nn.Linear(bot_dim, 5)
 
+    # aa function forward niche mujab nu kam ane calculation kare che
     def forward(self, x, return_bot=False):
         z = self.bottleneck(self.backbone(x))
         logits = self.head(z)
         return (logits, z) if return_bot else logits
 
 
+# aa function extract_qfe_n6_l1_amp_none_probs niche mujab nu kam ane calculation kare che
 def extract_qfe_n6_l1_amp_none_probs(B_tr, B_te, n_qubits=6, depth=1, ent="none", seed=42):
     rng = np.random.default_rng(seed)
     weights = rng.uniform(0, 2 * np.pi, depth * 2 * n_qubits)
@@ -112,6 +125,7 @@ def extract_qfe_n6_l1_amp_none_probs(B_tr, B_te, n_qubits=6, depth=1, ent="none"
     pairs = qcircuits.entangle_pairs(n_qubits, ent)
 
     @qml.qnode(dev)
+    # aa function ansatz_only niche mujab nu kam ane calculation kare che
     def ansatz_only():
         for l in range(depth):
             w = weights[l * 2 * n_qubits : (l + 1) * 2 * n_qubits]
@@ -123,6 +137,7 @@ def extract_qfe_n6_l1_amp_none_probs(B_tr, B_te, n_qubits=6, depth=1, ent="none"
 
     U = qml.matrix(ansatz_only, wire_order=range(n_qubits))()
 
+    # aa function prep niche mujab nu kam ane calculation kare che
     def prep(X):
         v = np.asarray(X[:, : 2 * n_qubits], dtype=np.float64)
         norms = np.linalg.norm(v, axis=1, keepdims=True)
@@ -139,6 +154,7 @@ def extract_qfe_n6_l1_amp_none_probs(B_tr, B_te, n_qubits=6, depth=1, ent="none"
     return prep(B_tr), prep(B_te)
 
 
+# aa function per_class_metrics niche mujab nu kam ane calculation kare che
 def per_class_metrics(y_true, y_pred):
     cm = confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3, 4])
     names = ["0: No DR", "1: Mild", "2: Moderate", "3: Severe", "4: PDR"]
@@ -157,6 +173,7 @@ def per_class_metrics(y_true, y_pred):
     return rows
 
 
+# aa function calibration_metrics niche mujab nu kam ane calculation kare che
 def calibration_metrics(y_true, probs, n_bins=10):
     y_oh = np.eye(5)[y_true]
     brier = float(np.mean(np.sum((probs - y_oh) ** 2, axis=1)))
@@ -175,6 +192,7 @@ def calibration_metrics(y_true, probs, n_bins=10):
     return round(ece, 4), round(brier, 4), bin_confs, bin_accs
 
 
+# aa function train_and_eval_model niche mujab nu kam ane calculation kare che
 def train_and_eval_model(mm, all_labels, tr_idx, val_idx, eval_loaders_dict, epochs=18, device=torch.device("cuda")):
     norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     tr_loader = DataLoader(MemmapDataset(mm, tr_idx, all_labels, norm), batch_size=16, shuffle=True, num_workers=0, pin_memory=True)
@@ -242,6 +260,7 @@ def train_and_eval_model(mm, all_labels, tr_idx, val_idx, eval_loaders_dict, epo
     return out
 
 
+# aa function main niche mujab nu kam ane calculation kare che
 def main():
     t0 = time.perf_counter()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

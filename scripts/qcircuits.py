@@ -1,3 +1,4 @@
+# ahiya badha quantum circuit ane encoding gates banavya che
 from __future__ import annotations
 
 import itertools
@@ -8,6 +9,7 @@ import pennylane as qml
 from utils import scale_to_pi
 
 
+# aa function entangle_pairs niche mujab nu kam ane calculation kare che
 def entangle_pairs(n: int, scheme: str) -> list[tuple[int, int]]:
     if scheme == "none":
         return []
@@ -16,6 +18,7 @@ def entangle_pairs(n: int, scheme: str) -> list[tuple[int, int]]:
     return list(itertools.combinations(range(n), 2))           
 
 
+# aa function make_circuit niche mujab nu kam ane calculation kare che
 def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
                  readout: str = "pz", noise: tuple | None = None,
                  prescaled: bool = False):
@@ -26,6 +29,7 @@ def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
     pairs = entangle_pairs(n_qubits, entanglement)
     ntype, p = noise if noise else (None, 0.0)
 
+    # aa function _noise_all niche mujab nu kam ane calculation kare che
     def _noise_all():
         if p <= 0:
             return
@@ -37,6 +41,7 @@ def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
             elif ntype == "phaseflip":
                 qml.PhaseFlip(p, wires=w)
 
+    # aa function _encode niche mujab nu kam ane calculation kare che
     def _encode(xv):
         n = n_qubits
         if encoding == "angle":
@@ -69,6 +74,7 @@ def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
                 qml.RZ(xv[:, a] * xv[:, b], wires=b)
                 qml.CNOT([a, b])
 
+    # aa function _body niche mujab nu kam ane calculation kare che
     def _body(x, weights):
         n = n_qubits
         xv = np.asarray(x, dtype=np.float64)
@@ -91,12 +97,14 @@ def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
                 qml.CNOT([a, b])
             _noise_all()
 
+    # aa function circuit niche mujab nu kam ane calculation kare che
     def circuit(x, weights):
         _body(x, weights)
         if readout == "probs":
             return qml.probs(wires=range(n_qubits))
         return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
 
+    # aa function state_circuit niche mujab nu kam ane calculation kare che
     def state_circuit(x, weights):
         _body(x, weights)
         return qml.state()
@@ -104,15 +112,18 @@ def make_circuit(n_qubits: int, depth: int, encoding: str, entanglement: str,
     return qml.qnode(dev)(circuit), qml.qnode(dev)(state_circuit)
 
 
+# aa function run_circuit niche mujab nu kam ane calculation kare che
 def run_circuit(circuit_fn, x, weights, noise=None) -> np.ndarray:
     return np.asarray(circuit_fn(x, weights), dtype=np.float64)
 
 
+# aa function n_features niche mujab nu kam ane calculation kare che
 def n_features(n_qubits: int, readout: str) -> int:
     return 2 ** n_qubits if readout == "probs" else n_qubits
 
 
 
+# aa function _batched_states niche mujab nu kam ane calculation kare che
 def _batched_states(state_circuit, X: np.ndarray, weights: np.ndarray) -> np.ndarray:
     try:
         out = state_circuit(X, weights)
@@ -124,6 +135,7 @@ def _batched_states(state_circuit, X: np.ndarray, weights: np.ndarray) -> np.nda
     return np.array([state_circuit(x, weights) for x in X])
 
 
+# aa function expressibility niche mujab nu kam ane calculation kare che
 def expressibility(state_circuit, weights, n_qubits: int, samples: int = 1000,
                    bins: int = 60, seed: int = 42) -> float:
     rng = np.random.default_rng(seed)
@@ -145,6 +157,7 @@ def expressibility(state_circuit, weights, n_qubits: int, samples: int = 1000,
     return float(np.trapezoid(np.abs(cdf_t - cdf_h), centers))
 
 
+# aa function entanglement_entropy niche mujab nu kam ane calculation kare che
 def entanglement_entropy(state_circuit, weights, n_qubits: int,
                          samples: int = 200, seed: int = 42) -> float:
     rng = np.random.default_rng(seed)

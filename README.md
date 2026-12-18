@@ -31,15 +31,15 @@ This repository provides the complete reproducible code, audit logs, 432-configu
 ## Methodology
 
 - **432-Configuration QFE Grid:** `216` fixed-weight quantum reservoir circuits (`4` encodings × `3` qubit widths `N ∈ {4, 6, 8}` × `3` depths `L ∈ {1, 3, 5}` × `3` entanglers × `2` readouts `pz, probs`) × `2` classical heads (`SVC-RBF`, `LogReg`).
-- **Task A (Signal-Preservation Check):** `32×32 → 8×8` central patch average-pooled to `2N` features.
-- **Task B (5-Class ICDR Grading):** `512×512` Ben Graham-normalized ResNet-50 `16-d` bottleneck with 4-view TTA evaluated on both the leak-free `n = 442` clean test set and `n = 520` full sensitivity set, alongside matched `16-d` classical twins.
+- **Low-Resolution Signal-Preservation Benchmark (Signal-Preservation Check):** `32×32 → 8×8` central patch average-pooled to `2N` features.
+- **5-Class ICDR Clinical Grading (5-Class ICDR Grading):** `512×512` Ben Graham-normalized ResNet-50 `16-d` bottleneck with 4-view TTA evaluated on both the leak-free `n = 442` clean test set and `n = 520` full sensitivity set, alongside matched `16-d` classical twins.
 - **Single-Source & External Control:** `EyePACS_LR` (`n = 3,457`, `2,829` patients) 5-fold `StratifiedGroupKFold` CV and zero-shot external validation on `DDR_ID_007` (`n = 310`) and `APTOS_GF_Hex` (`n = 813`).
 
 ---
 
 ## Key Results
 
-### Task B: 16-d Bottleneck Classical Twins vs. Top QFE (`n = 442` Clean Test)
+### 5-Class ICDR Clinical Grading: 16-d Bottleneck Classical Twins vs. Top QFE (`n = 442` Clean Test)
 
 | Model (`16-d` Bottleneck Input) | Clean QWK (`95%` CI) | Clean Acc | Full-520 QWK / Acc | McNemar `p` vs. 16-d SVC |
 | :--- | :--- | ---: | :--- | ---: |
@@ -86,3 +86,7 @@ The interactive HTML explorer for the top quantum models (`docs/index.html`) is 
 - [`figures/`](figures/): Publication figures (`Fig. 1`–`Fig. 4`).
 - [`docs/`](docs/): Interactive HTML dashboard for GitHub Pages.
 - [`start.md`](start.md) & [`requirements.md`](requirements.md): Quick-start guide and dependencies.
+
+## Manuscript & Supplementary Material
+- **Main Manuscript:** Manuscript_Scientific_Reports_Final_Ready.docx (*Scientific Reports* IRDM format, 187-word abstract, 4 figures + 4 tables, 40 sequential references, validation-fold model selection, corrected g_CQ = 2.07 interpretation).
+- **Supplementary Information:** Supplementary_Information_Complete.docx (Tables S1–S6 and Figs. S1–S22).

@@ -1,3 +1,4 @@
+# 512x512 par ResNet-50 train karine 16-d bottleneck kadhva mate
 from __future__ import annotations
 
 import itertools
@@ -32,6 +33,7 @@ from evaluation import qcircuits
 W_MAT = torch.tensor([[((i - j) ** 2) / 16.0 for j in range(5)] for i in range(5)], dtype=torch.float32)
 
 
+# aa function diff_qwk_loss niche mujab nu kam ane calculation kare che
 def diff_qwk_loss(logits: torch.Tensor, targets: torch.Tensor, device: torch.device) -> torch.Tensor:
     probs = torch.softmax(logits, dim=1)
     y_oh = torch.zeros_like(probs).scatter_(1, targets.unsqueeze(1), 1.0)
@@ -43,6 +45,7 @@ def diff_qwk_loss(logits: torch.Tensor, targets: torch.Tensor, device: torch.dev
     return (W * O).sum() / ((W * E).sum() + 1e-8)
 
 
+# aa function preprocess_fundus_512 niche mujab nu kam ane calculation kare che
 def preprocess_fundus_512(bgr: np.ndarray) -> np.ndarray:
     rgb = cv2.cvtColor(cv2.resize(bgr, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
     blur = cv2.GaussianBlur(rgb, (0, 0), sigmaX=16)
@@ -51,14 +54,18 @@ def preprocess_fundus_512(bgr: np.ndarray) -> np.ndarray:
     return blended
 
 
+# aa class Retinal512Dataset data ane model nu structure sambhale che
 class Retinal512Dataset(Dataset):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, items, transform=None):
         self.items = items
         self.transform = transform
 
+    # aa function __len__ niche mujab nu kam ane calculation kare che
     def __len__(self):
         return len(self.items)
 
+    # aa function __getitem__ niche mujab nu kam ane calculation kare che
     def __getitem__(self, idx):
         path, label = self.items[idx]
         bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
@@ -72,7 +79,9 @@ class Retinal512Dataset(Dataset):
         return img_t, label
 
 
+# aa class ResNet50Bottleneck16 data ane model nu structure sambhale che
 class ResNet50Bottleneck16(nn.Module):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, bot_dim=16):
         super().__init__()
         self.backbone = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
@@ -87,6 +96,7 @@ class ResNet50Bottleneck16(nn.Module):
         )
         self.head = nn.Linear(bot_dim, 5)
 
+    # aa function forward niche mujab nu kam ane calculation kare che
     def forward(self, x, return_bot=False):
         feat = self.backbone(x)
         z = self.bottleneck(feat)
@@ -94,6 +104,7 @@ class ResNet50Bottleneck16(nn.Module):
         return (logits, z) if return_bot else logits
 
 
+# aa function collect_items niche mujab nu kam ane calculation kare che
 def collect_items(split: str):
     items = []
     for cdir in sorted((DATA_ROOT / split).iterdir()):
@@ -105,6 +116,7 @@ def collect_items(split: str):
     return items
 
 
+# aa function eval_qwk_metrics niche mujab nu kam ane calculation kare che
 def eval_qwk_metrics(y_true, y_pred, probs=None):
     qwk = round(float(cohen_kappa_score(y_true, y_pred, weights="quadratic")), 4)
     acc = round(accuracy_score(y_true, y_pred) * 100.0, 2)
@@ -121,6 +133,7 @@ def eval_qwk_metrics(y_true, y_pred, probs=None):
     return qwk, acc, mf1, sens, spec, auc
 
 
+# aa function extract_both_readouts niche mujab nu kam ane calculation kare che
 def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, seed=42):
     rng = np.random.default_rng(seed)
     weights = rng.uniform(0, 2 * np.pi, depth * 2 * n_qubits)
@@ -129,6 +142,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
         pairs = qcircuits.entangle_pairs(n_qubits, entanglement)
 
         @qml.qnode(dev)
+        # aa function ansatz_only niche mujab nu kam ane calculation kare che
         def ansatz_only():
             for l in range(depth):
                 w = weights[l * 2 * n_qubits : (l + 1) * 2 * n_qubits]
@@ -141,6 +155,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
 
         U_ansatz = qml.matrix(ansatz_only, wire_order=range(n_qubits))()
 
+        # aa function prep_amp niche mujab nu kam ane calculation kare che
         def prep_amp(X):
             v = np.asarray(X, dtype=np.float64)
             norms = np.linalg.norm(v, axis=1, keepdims=True)
@@ -169,6 +184,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
     return probs_tr @ signs, probs_te @ signs, probs_tr, probs_te
 
 
+# aa function main niche mujab nu kam ane calculation kare che
 def main():
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA PyTorch is required.")
@@ -243,6 +259,7 @@ def main():
     model.load_state_dict({k: v.to(device) for k, v in best_state.items()})
     model.eval()
 
+    # aa function extract_bot_tta niche mujab nu kam ane calculation kare che
     def extract_bot_tta(loader, use_tta=True):
         zs, ys, prs, pbs = [], [], [], []
         with torch.no_grad():

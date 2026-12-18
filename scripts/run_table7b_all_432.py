@@ -1,3 +1,4 @@
+# badha 432 model na 5-class result ane calibration ahiya calculate thase
 from __future__ import annotations
 
 import itertools
@@ -31,7 +32,9 @@ from evaluation.config import GRID
 from evaluation import qcircuits
 
 
+# aa class Cached512Dataset data ane model nu structure sambhale che
 class Cached512Dataset(Dataset):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, split_dir: Path):
         self.items = []
         for cls_dir in sorted(split_dir.iterdir()):
@@ -41,9 +44,11 @@ class Cached512Dataset(Dataset):
                     if p.is_file():
                         self.items.append((p, lbl))
 
+    # aa function __len__ niche mujab nu kam ane calculation kare che
     def __len__(self):
         return len(self.items)
 
+    # aa function __getitem__ niche mujab nu kam ane calculation kare che
     def __getitem__(self, idx):
         p, lbl = self.items[idx]
         bgr = cv2.imread(str(p), cv2.IMREAD_COLOR)
@@ -52,7 +57,9 @@ class Cached512Dataset(Dataset):
         return t, lbl
 
 
+# aa class ResNet50Bottleneck16 data ane model nu structure sambhale che
 class ResNet50Bottleneck16(nn.Module):
+    # aa function __init__ niche mujab nu kam ane calculation kare che
     def __init__(self, bot_dim=16):
         super().__init__()
         self.backbone = resnet50(weights=None)
@@ -67,11 +74,13 @@ class ResNet50Bottleneck16(nn.Module):
         )
         self.head = nn.Linear(bot_dim, 5)
 
+    # aa function forward niche mujab nu kam ane calculation kare che
     def forward(self, x):
         return self.bottleneck(self.backbone(x))
 
 
 @torch.no_grad()
+# aa function get_or_extract_bottleneck niche mujab nu kam ane calculation kare che
 def get_or_extract_bottleneck():
     if BOT_CACHE.exists():
         d = np.load(BOT_CACHE)
@@ -83,6 +92,7 @@ def get_or_extract_bottleneck():
     model.eval()
     norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 
+    # aa function run_loader niche mujab nu kam ane calculation kare che
     def run_loader(split_name, use_tta):
         ds = Cached512Dataset(CACHE_512 / split_name)
         dl = DataLoader(ds, batch_size=32, shuffle=False, num_workers=0)
@@ -106,6 +116,7 @@ def get_or_extract_bottleneck():
     return X_tr, y_tr, X_te, y_te
 
 
+# aa function extract_both_readouts niche mujab nu kam ane calculation kare che
 def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, seed=42):
     rng = np.random.default_rng(seed)
     weights = rng.uniform(0, 2 * np.pi, depth * 2 * n_qubits)
@@ -114,6 +125,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
         pairs = qcircuits.entangle_pairs(n_qubits, entanglement)
 
         @qml.qnode(dev)
+        # aa function ansatz_only niche mujab nu kam ane calculation kare che
         def ansatz_only():
             for l in range(depth):
                 w = weights[l * 2 * n_qubits : (l + 1) * 2 * n_qubits]
@@ -126,6 +138,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
 
         U_ansatz = qml.matrix(ansatz_only, wire_order=range(n_qubits))()
 
+        # aa function prep_amp niche mujab nu kam ane calculation kare che
         def prep_amp(X):
             v = np.asarray(X, dtype=np.float64)
             norms = np.linalg.norm(v, axis=1, keepdims=True)
@@ -154,6 +167,7 @@ def extract_both_readouts(n_qubits, depth, encoding, entanglement, X_tr, X_te, s
     return probs_tr @ signs, probs_te @ signs, probs_tr, probs_te
 
 
+# aa function eval_full_7b niche mujab nu kam ane calculation kare che
 def eval_full_7b(y_true, y_pred, probs):
     cm = confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3, 4])
     row_dict = {
@@ -191,6 +205,7 @@ def eval_full_7b(y_true, y_pred, probs):
     return row_dict
 
 
+# aa function main niche mujab nu kam ane calculation kare che
 def main():
     t0 = time.perf_counter()
     X_tr, y_tr, X_te, y_te = get_or_extract_bottleneck()

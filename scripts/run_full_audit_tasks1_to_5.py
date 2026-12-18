@@ -1,3 +1,4 @@
+# aa script data leak ane source check mate che, pHash thi check thase
 from __future__ import annotations
 
 import json
@@ -40,6 +41,7 @@ OUT_FIG.mkdir(parents=True, exist_ok=True)
 OUT_JSON = OUT_DIR / "audit_tasks1_to_5_results.json"
 
 
+# aa function classify_source niche mujab nu kam ane calculation kare che
 def classify_source(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return "EyePACS_LR"
@@ -50,12 +52,14 @@ def classify_source(fname: str) -> str:
     return "Other_Compiled"
 
 
+# aa function extract_patient_id niche mujab nu kam ane calculation kare che
 def extract_patient_id(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return fname.split("_")[0]
     return fname.rsplit(".", 1)[0]
 
 
+# aa function crop_fov_border niche mujab nu kam ane calculation kare che
 def crop_fov_border(img_gray: np.ndarray, thresh: int = 10) -> np.ndarray:
     mask = img_gray > thresh
     if not np.any(mask):
@@ -64,6 +68,7 @@ def crop_fov_border(img_gray: np.ndarray, thresh: int = 10) -> np.ndarray:
     return img_gray[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
 
 
+# aa function compute_phash_dhash_64 niche mujab nu kam ane calculation kare che
 def compute_phash_dhash_64(img_path: Path) -> tuple[int, int]:
     if HAS_IMAGEHASH:
         im = Image.open(img_path).convert("L")
@@ -89,10 +94,12 @@ def compute_phash_dhash_64(img_path: Path) -> tuple[int, int]:
     return ph, dh
 
 
+# aa function hamming_dist_64 niche mujab nu kam ane calculation kare che
 def hamming_dist_64(a: int, b: int) -> int:
     return (a ^ b).bit_count()
 
 
+# aa function bootstrap_qwk_ci niche mujab nu kam ane calculation kare che
 def bootstrap_qwk_ci(y_true: np.ndarray, y_pred: np.ndarray, n_boot: int = 1000, seed: int = 42) -> tuple[float, float, float]:
     rng = np.random.default_rng(seed)
     n = len(y_true)
@@ -105,6 +112,7 @@ def bootstrap_qwk_ci(y_true: np.ndarray, y_pred: np.ndarray, n_boot: int = 1000,
     return round(base, 4), round(float(lo), 4), round(float(hi), 4)
 
 
+# aa function referable_metrics niche mujab nu kam ane calculation kare che
 def referable_metrics(y_true: np.ndarray, y_pred: np.ndarray, cont_score: np.ndarray | None = None):
     rt = (y_true >= 2).astype(int)
     rp = (y_pred >= 2).astype(int)
@@ -118,6 +126,7 @@ def referable_metrics(y_true: np.ndarray, y_pred: np.ndarray, cont_score: np.nda
     return sens, spec, auc
 
 
+# aa function purge_cross_split_leaks niche mujab nu kam ane calculation kare che
 def purge_cross_split_leaks(df_tr: pd.DataFrame, df_te: pd.DataFrame, max_hamming: int = 5):
     tr_hashes = df_tr["phash"].values
     te_hashes = df_te["phash"].values
@@ -134,6 +143,7 @@ def purge_cross_split_leaks(df_tr: pd.DataFrame, df_te: pd.DataFrame, max_hammin
     return df_te_clean, len(leaked_indices_5), len(leaked_indices_8), removed_per_class_5
 
 
+# aa function fit_ordinal_nelder_mead niche mujab nu kam ane calculation kare che
 def fit_ordinal_nelder_mead(X_tr, y_tr, X_val, y_val):
     scaler = StandardScaler()
     X_tr_s = scaler.fit_transform(X_tr)
@@ -141,6 +151,7 @@ def fit_ordinal_nelder_mead(X_tr, y_tr, X_val, y_val):
     reg = Ridge(alpha=1.0, random_state=42).fit(X_tr_s, y_tr.astype(np.float64))
     s_val = reg.predict(X_val_s)
 
+    # aa function loss niche mujab nu kam ane calculation kare che
     def loss(taus):
         return -cohen_kappa_score(y_val, np.digitize(s_val, np.sort(taus)), weights="quadratic")
 
@@ -149,6 +160,7 @@ def fit_ordinal_nelder_mead(X_tr, y_tr, X_val, y_val):
     return scaler, reg, taus
 
 
+# aa function main niche mujab nu kam ane calculation kare che
 def main():
     results = {}
 

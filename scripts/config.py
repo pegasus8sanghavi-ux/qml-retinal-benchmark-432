@@ -1,9 +1,11 @@
+# aa file ma 432 quantum config ni grid banaveli che
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
+# aa class Config data ane model nu structure sambhale che
 class Config:
     n_qubits: int                                                          
     depth: int                                      
@@ -13,6 +15,7 @@ class Config:
     seed: int = 42
 
     @property
+    # aa function tag niche mujab nu kam ane calculation kare che
     def tag(self) -> str:
         return (f"N{self.n_qubits}_L{self.depth}_{self.encoding}"
                 f"_{self.entanglement}_{self.readout}")

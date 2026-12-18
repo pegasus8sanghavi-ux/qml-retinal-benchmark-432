@@ -1,3 +1,4 @@
+# FakeManilaV2 noise ane full 520 patch noise curve mate aa script che
 from __future__ import annotations
 
 import json
@@ -37,6 +38,7 @@ OUT_FIG.mkdir(parents=True, exist_ok=True)
 OUT_JSON = Path(r"C:\Users\bhavy\.gemini\antigravity\brain\8dd60ec4-812d-45f5-807d-7778fddfc832\scratch\q1_revision_results.json")
 
 
+# aa function classify_source niche mujab nu kam ane calculation kare che
 def classify_source(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return "EyePACS_LR"
@@ -47,12 +49,14 @@ def classify_source(fname: str) -> str:
     return "Other_Compiled"
 
 
+# aa function extract_patient_id niche mujab nu kam ane calculation kare che
 def extract_patient_id(fname: str) -> str:
     if "_left" in fname or "_right" in fname:
         return fname.split("_")[0]
     return fname.rsplit(".", 1)[0]
 
 
+# aa function row_pool_batch niche mujab nu kam ane calculation kare che
 def row_pool_batch(P: np.ndarray, n: int) -> np.ndarray:
     out = np.empty((len(P), 2 * n), dtype=np.float64)
     half = P.shape[1] // 2
@@ -65,6 +69,7 @@ def row_pool_batch(P: np.ndarray, n: int) -> np.ndarray:
     return out
 
 
+# aa function scale_train_test niche mujab nu kam ane calculation kare che
 def scale_train_test(X_tr: np.ndarray, X_te: np.ndarray):
     mn = X_tr.min(axis=0)
     sp = np.where(X_tr.max(axis=0) - mn < 1e-12, 1.0, X_tr.max(axis=0) - mn)
@@ -73,6 +78,7 @@ def scale_train_test(X_tr: np.ndarray, X_te: np.ndarray):
     return X_tr_s, X_te_s
 
 
+# aa function fisher_ratio_lda niche mujab nu kam ane calculation kare che
 def fisher_ratio_lda(X: np.ndarray, y: np.ndarray) -> float:
     mu = X.mean(axis=0)
     sb, sw = 0.0, 0.0
@@ -84,6 +90,7 @@ def fisher_ratio_lda(X: np.ndarray, y: np.ndarray) -> float:
     return float(sb / max(sw, 1e-12))
 
 
+# aa function wilson_ci niche mujab nu kam ane calculation kare che
 def wilson_ci(k: int, n: int, z: float = 1.96):
     p = k / n
     denom = 1 + z**2 / n
@@ -92,6 +99,7 @@ def wilson_ci(k: int, n: int, z: float = 1.96):
     return round((center - half) * 100, 2), round((center + half) * 100, 2)
 
 
+# aa function mcnemar_p niche mujab nu kam ane calculation kare che
 def mcnemar_p(y_true, pred_a, pred_b):
     b = int(np.sum((pred_a == y_true) & (pred_b != y_true)))
     c = int(np.sum((pred_a != y_true) & (pred_b == y_true)))
@@ -100,6 +108,7 @@ def mcnemar_p(y_true, pred_a, pred_b):
     return float(binomtest(min(b, c), b + c, 0.5).pvalue), b, c
 
 
+# aa function quantum_angle_circuit niche mujab nu kam ane calculation kare che
 def quantum_angle_circuit(X_tr, X_te, n_qubits=4, depth=3, entanglement="full", readout="pz", seed=42, noise=None, shots=None):
     rng = np.random.default_rng(seed)
     weights = rng.uniform(-np.pi, np.pi, size=(depth, n_qubits, 2))
@@ -113,6 +122,7 @@ def quantum_angle_circuit(X_tr, X_te, n_qubits=4, depth=3, entanglement="full", 
     dev = qml.device("default.mixed", wires=n_qubits, shots=shots) if noise is not None else qml.device("default.qubit", wires=n_qubits, shots=shots)
 
     @qml.qnode(dev)
+    # aa function qnode niche mujab nu kam ane calculation kare che
     def qnode(x_batch):
         for i in range(n_qubits):
             qml.RY(x_batch[:, i], wires=i)
@@ -154,6 +164,7 @@ def quantum_angle_circuit(X_tr, X_te, n_qubits=4, depth=3, entanglement="full", 
     return Z_tr, Z_te, ext_us
 
 
+# aa function main niche mujab nu kam ane calculation kare che
 def main():
     results = {}
 
@@ -276,6 +287,7 @@ def main():
     clf_q6 = SVC(kernel="rbf", C=2.0, gamma="scale", probability=True, random_state=42).fit(Ztr_q6, y_tr)
     pred_q6 = clf_q6.predict(Zte_q6)
 
+    # aa function rbf_gram niche mujab nu kam ane calculation kare che
     def rbf_gram(A):
         d2 = np.sum((A[:, None, :] - A[None, :, :])**2, axis=2)
         g = 1.0 / (A.shape[1] * np.var(A))
