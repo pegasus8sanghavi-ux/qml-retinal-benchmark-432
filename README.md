@@ -7,9 +7,8 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](requirements.md)
 [![Configurations: 432](https://img.shields.io/badge/QFE%20Configurations-432-purple.svg)](#methodology)
-[![Live Interactive Dashboard](https://img.shields.io/badge/Live%20Dashboard-GitHub%20Pages-orange.svg)](./docs/index.html)
 
-[Methodology](#methodology) · [Key Results](#key-results) · [Figures](#figures) · [Interactive Dashboard](#live-interactive-dashboard) · [Quick Start](start.md) · [Dataset (Kaggle)](https://www.kaggle.com/datasets/bhavyakumarsanghavi/qml-retinal-benchmark-432-dataset)
+[Methodology](#methodology) · [Key Results](#key-results) · [Figures](#figures) · [Dataset (Kaggle)](https://www.kaggle.com/datasets/bhavyakumarsanghavi/qml-retinal-benchmark-432-dataset)
 
 </div>
 
@@ -69,23 +68,11 @@ Herein we provide code and results from 432-configuration Quantum Feature Engine
 
 ---
 
-## Live Interactive Dashboard
-
-The interactive HTML representation of the best quantum models (`docs/index.html`) has been included in the `docs/` folder, and can be used to set up **GitHub Pages**:
-
-1. Upload this repository to GitHub.
-2. In the repository settings, go to **Pages**, and under **Build and deployment** select **Deploy from a branch**.
-3. Select the **`main`** branch and the **`/docs`** folder, then click **Save**.
-4. Access the webpage using the URL `https://<your-username>.github.io/qml-retinal-benchmark-432/`.
-
----
-
 ## Repository Structure
 
 - [`scripts/`](scripts/): Python scripts containing code for quantum circuits (`qcircuits.py`), grid configuration (`config.py`), provenance audit, 432 configuration sweep, and the classical twins.
 - [`results/`](results/): Output files verifying results in CSV and JSON formats (`table7b_all_432_results.csv`, `task1_2_clean442_twins.json`, `q1_clinical_and_external.json`, `q1_revision_results.json`).
 - [`figures/`](figures/): Figure files 1 through 4.
-- [`docs/`](docs/): File containing HTML code to display the interactive dashboard.
 - [`start.md`](start.md) & [`requirements.md`](requirements.md): Getting started guide and dependencies.
 
 ## Manuscript & Supplementary Material
