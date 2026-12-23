@@ -23,7 +23,7 @@ from torchvision.models import resnet50
 ROOT = Path(r"f:\quantum_overall_Research\final_final\quantumfeature1")
 CACHE_512 = ROOT / "split_dataset_subsampled" / "cache_512_fov_bg"
 CKPT_PATH = ROOT / "reproducibility_audit" / "resnet50_512_v2_best.pt"
-BOT_CACHE = Path(r"C:\Users\bhavy\.gemini\antigravity\brain\8dd60ec4-812d-45f5-807d-7778fddfc832\scratch\cached_512_v2_bot16.npz")
+BOT_CACHE = Path(__file__).resolve().parent.parent / "results" / "cached_512_v2_bot16.npz"
 OUT_CSV = ROOT / "reproducibility_audit" / "table7b_all_432_results.csv"
 OUT_JSON = ROOT / "reproducibility_audit" / "table7b_all_432_summary.json"
 

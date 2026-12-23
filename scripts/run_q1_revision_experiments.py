@@ -35,7 +35,7 @@ DATA_ROOT = ROOT / "split_dataset_subsampled"
 NPZ_PATH = DATA_ROOT / "cached_patch_data.npz"
 OUT_FIG = ROOT / "paper_figures_q1"
 OUT_FIG.mkdir(parents=True, exist_ok=True)
-OUT_JSON = Path(r"C:\Users\bhavy\.gemini\antigravity\brain\8dd60ec4-812d-45f5-807d-7778fddfc832\scratch\q1_revision_results.json")
+OUT_JSON = Path(__file__).resolve().parent.parent / "results" / "q1_revision_results.json"
 
 
 # aa function classify_source niche mujab nu kam ane calculation kare che

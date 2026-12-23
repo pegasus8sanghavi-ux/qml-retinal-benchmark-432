@@ -26,7 +26,7 @@ ROOT = Path(r"f:\quantum_overall_Research\final_final\quantumfeature1")
 DATA_ROOT = ROOT / "split_dataset_subsampled"
 OUT_FIG_DIR = ROOT / "paper_figures_q1"
 OUT_JSON = ROOT / "reproducibility_audit" / "q1_clinical_and_external.json"
-MEMMAP_PATH = Path(r"C:\Users\bhavy\.gemini\antigravity\brain\8dd60ec4-812d-45f5-807d-7778fddfc832\scratch\tmp_bg512.dat")
+MEMMAP_PATH = Path(__file__).resolve().parent.parent / "results" / "tmp_bg512.dat"
 
 sys.path.insert(0, str(ROOT / "quantum_features"))
 from evaluation import qcircuits

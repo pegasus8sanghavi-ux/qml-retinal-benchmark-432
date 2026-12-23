@@ -20,7 +20,7 @@ from scipy.stats import binomtest
 
 ROOT = Path(r"f:\quantum_overall_Research\final_final\quantumfeature1")
 CACHE_512 = ROOT / "split_dataset_subsampled" / "cache_512_fov_bg"
-BOT_CACHE = Path(r"C:\Users\bhavy\.gemini\antigravity\brain\8dd60ec4-812d-45f5-807d-7778fddfc832\scratch\cached_512_v2_bot16.npz")
+BOT_CACHE = Path(__file__).resolve().parent.parent / "results" / "cached_512_v2_bot16.npz"
 OUT_JSON = ROOT / "reproducibility_audit" / "task1_2_clean442_twins.json"
 
 sys.path.insert(0, str(ROOT / "quantum_features"))
